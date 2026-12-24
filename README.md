@@ -9,7 +9,7 @@ scrolling-waterfall web page itself.
 machine, no Python, no LuCI. The firmware images here have the whole thing **baked in and
 enabled**: flash (or RAM-boot) and it comes straight up.
 
-![views: 2.4 GHz channel / full band, 5 GHz channel / full scan, flatten]()
+![Live 2.4 GHz spectrum and waterfall, served on-device by spectrumd](docs/screenshot-2.4ghz.png)
 
 ## What it uses
 
