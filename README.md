@@ -1,6 +1,6 @@
 # MT7976-SDR
 
-Turn a **Jio AX6000 (MediaTek MT7986A + MT7976)** Wi-Fi router into a self-contained
+Turn an **AX6000 (MediaTek MT7986A + MT7976)** Wi-Fi router into a self-contained
 spectrum analyser. The router's own radio is put into the chip's **ICAP** raw-IQ capture
 mode; a tiny native daemon on the router does the FFT and serves a live spectrum +
 scrolling-waterfall web page itself.
@@ -40,7 +40,7 @@ how to run. Short version: flash `firmware/…-squashfs-sysupgrade.bin`, open
 
 This project is **based on and inspired by [w1700k-sdr](https://github.com/h0m3us3r/w1700k-sdr)
 by h0m3us3r** — the web UI, the WebSocket spectrum protocol, and the ICAP capture approach all
-come from that work. MT7976-SDR ports it to the MediaTek **MT7986A / MT7976** radio in the Jio
+come from that work. MT7976-SDR ports it to the MediaTek **MT7986A / MT7976** radio in the
 AX6000 and adds a single native on-device daemon (`spectrumd`) so no host application is
 needed. All credit for the original design goes to h0m3us3r; please star the upstream repo.
 
@@ -62,4 +62,5 @@ Use it only on **hardware you own**. It puts the router's radio into a passive c
 **replaces normal Wi-Fi** while running — do not use it on a device others depend on. You are
 responsible for complying with the radio, spectrum-monitoring, and computer-misuse laws that
 apply where you are. Flashing custom firmware can brick a device and voids warranties. This
-project is **not affiliated with or endorsed by** Jio, MediaTek, OpenWrt, or h0m3us3r.
+project is **not affiliated with or endorsed by** MediaTek, OpenWrt, or h0m3us3r, or any
+router vendor.

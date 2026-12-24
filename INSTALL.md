@@ -1,6 +1,6 @@
 # JIDU AX6000 Wi-Fi spectrum SDR — install kit
 
-Turns a Jio **AX6000 (MediaTek MT7986A)** router into a self-contained Wi-Fi spectrum
+Turns an **AX6000 (MediaTek MT7986A)** router into a self-contained Wi-Fi spectrum
 analyser. The radio's own ICAP block captures raw IQ; a single native daemon on the
 router (`spectrumd`) does the FFT and serves a live spectrum + waterfall page itself.
 

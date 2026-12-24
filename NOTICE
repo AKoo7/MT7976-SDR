@@ -6,7 +6,7 @@ Based on and inspired by w1700k-sdr by h0m3us3r:
 
 The web UI, the WebSocket spectrum protocol, and the ICAP capture approach come
 from that project. MT7976-SDR ports it to the MediaTek MT7986A / MT7976 radio in
-the Jio AX6000 and adds a native on-device daemon (spectrumd).
+the AX6000 and adds a native on-device daemon (spectrumd).
 
 Licensing
 ---------
@@ -25,4 +25,4 @@ licenses:
 Copyright (c) 2026 h0m3us3r — original w1700k-sdr
 Copyright (c) 2026 AKoo7   — MT7976-SDR adaptation
 
-Not affiliated with or endorsed by Jio, MediaTek, OpenWrt, or h0m3us3r.
+Not affiliated with or endorsed by MediaTek, OpenWrt, h0m3us3r, or any router vendor.
