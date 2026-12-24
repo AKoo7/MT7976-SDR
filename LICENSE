@@ -1,16 +1,7 @@
 MIT License
 
-MT7976-SDR is an adaptation of w1700k-sdr (https://github.com/h0m3us3r/w1700k-sdr)
-for the MediaTek MT7986A / MT7976 radio in the Jio AX6000.
-
-This MIT license covers the project's own source and the web UI it is built on:
-`ondevice/src/spectrumd.c`, `ondevice/web/`, the install/init scripts, and the
-documentation. The bundled Linux kernel module (`ondevice/mt7915e_shot.ko`, derived
-from the mt76 driver) and the OpenWrt firmware images under `firmware/` are licensed
-under the GPL-2.0 and other licenses of their respective upstreams, not under MIT.
-
-Copyright (c) 2026 h0m3us3r — original w1700k-sdr
-Copyright (c) 2026 AKoo7 — MT7976-SDR adaptation
+Copyright (c) 2026 h0m3us3r
+Copyright (c) 2026 AKoo7
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

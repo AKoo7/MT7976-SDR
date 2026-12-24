@@ -1,0 +1,28 @@
+MT7976-SDR
+==========
+
+Based on and inspired by w1700k-sdr by h0m3us3r:
+  https://github.com/h0m3us3r/w1700k-sdr
+
+The web UI, the WebSocket spectrum protocol, and the ICAP capture approach come
+from that project. MT7976-SDR ports it to the MediaTek MT7986A / MT7976 radio in
+the Jio AX6000 and adds a native on-device daemon (spectrumd).
+
+Licensing
+---------
+The MIT License (see LICENSE) covers this project's own source and the web UI:
+  ondevice/src/spectrumd.c
+  ondevice/web/            (original w1700k-sdr UI, MIT — © 2026 h0m3us3r)
+  ondevice/*.sh, ondevice/spectrumd.init, install/setup scripts
+  documentation (README.md, INSTALL.md)
+
+The following bundled components are NOT under MIT; they keep their upstream
+licenses:
+  ondevice/mt7915e_shot.ko   derived from the Linux mt76 driver — GPL-2.0
+  firmware/*.bin             OpenWrt firmware images — GPL-2.0 and others
+                             (firmware/*.manifest lists the packages)
+
+Copyright (c) 2026 h0m3us3r — original w1700k-sdr
+Copyright (c) 2026 AKoo7   — MT7976-SDR adaptation
+
+Not affiliated with or endorsed by Jio, MediaTek, OpenWrt, or h0m3us3r.
