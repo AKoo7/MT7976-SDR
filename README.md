@@ -36,9 +36,30 @@ how to run. Short version: flash `firmware/…-squashfs-sysupgrade.bin`, open
 - Works on MT7986A AX6000 units (JIDU6101/6201/6401/6601/6701/6J01). **Not** the secure-boot
   JIDU6801, **not** the IPQ9574 JIDU6J11.
 
+## Credits
+
+This project is **based on and inspired by [w1700k-sdr](https://github.com/h0m3us3r/w1700k-sdr)
+by h0m3us3r** — the web UI, the WebSocket spectrum protocol, and the ICAP capture approach all
+come from that work. MT7976-SDR ports it to the MediaTek **MT7986A / MT7976** radio in the Jio
+AX6000 and adds a single native on-device daemon (`spectrumd`) so no host application is
+needed. All credit for the original design goes to h0m3us3r; please star the upstream repo.
+
 ## Licensing
 
-The web UI under `ondevice/web/` is **w1700k-sdr** (MIT — see `ondevice/web/LICENSE`). The
-firmware images are built from **OpenWrt** (GPL-2.0 and others); `firmware/*.manifest` lists
-the packages and INSTALL.md §6 summarises the build. A top-level license for the original
-`spectrumd` code is left to the repo owner to choose.
+Released under the **[MIT License](LICENSE)** (© 2026 h0m3us3r for the original w1700k-sdr,
+© 2026 AKoo7 for this adaptation), which covers the project's own code, the web UI
+(`ondevice/web/`), and the scripts and docs. Two bundled components keep their upstream
+licenses, **not** MIT:
+
+- `ondevice/mt7915e_shot.ko` — derived from the Linux **mt76** driver, **GPL-2.0**.
+- `firmware/*.bin` — **OpenWrt** images, **GPL-2.0 and others**; `firmware/*.manifest` lists
+  the packages and INSTALL.md §6 summarises the build.
+
+## Disclaimer
+
+Provided **as-is, for educational and security-research use, with no warranty** (see LICENSE).
+Use it only on **hardware you own**. It puts the router's radio into a passive capture mode and
+**replaces normal Wi-Fi** while running — do not use it on a device others depend on. You are
+responsible for complying with the radio, spectrum-monitoring, and computer-misuse laws that
+apply where you are. Flashing custom firmware can brick a device and voids warranties. This
+project is **not affiliated with or endorsed by** Jio, MediaTek, OpenWrt, or h0m3us3r.
