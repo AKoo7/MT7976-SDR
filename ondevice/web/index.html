@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>JIDU6201 spectrum</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>[hidden]{display:none!important}</style>
+<script type="module" src="app.js"></script>
+<script type="module" src="jidu.js"></script>
+</head>
+<body>
+<header class="bar">
+  <button id="menu" class="icon" type="button" aria-label="Show or hide the controls" aria-expanded="true">&#9776;</button>
+  <button id="run" class="run" type="button" aria-label="Start streaming">&#9654;</button>
+  <div class="tuning">
+    <div id="frequency" class="frequency" tabindex="0" role="group"
+         title="Centre frequency: wheel or click a digit to step it, type to enter one"
+         aria-label="Centre frequency"></div>
+    <input id="frequency-entry" class="frequency-entry" hidden inputmode="decimal" spellcheck="false"
+           aria-label="Centre frequency, MHz">
+    <div id="span" class="span"></div>
+  </div>
+  <div class="pills">
+    <span id="pill-link" class="pill" title="Connection to the server">connecting</span>
+    <span id="pill-state" class="pill" title="Stream">&hellip;</span>
+    <span id="pill-control" class="pill" title="Receiver control">&hellip;</span>
+    <span id="pill-ring" hidden class="pill" title="Samples received and not yet transformed"><span class="meter"><span id="ring-mini"></span></span><span id="ring-mini-text">ring</span></span>
+    <span id="pill-errors" hidden class="pill" title="Slices lost, late, doubled or malformed">&hellip;</span>
+  </div>
+</header>
+
+<main>
+  <aside id="sidebar" aria-label="Controls">
+    <details id="panel-receiver" data-panel="receiver">
+      <summary>Receiver</summary>
+      <div id="busy" class="busy" hidden>
+        <div class="gauge"><div id="busy-fill"></div></div>
+        <p class="note" id="busy-text"></p>
+      </div>
+      <div class="row"><label for="lo" title="Goes to the nearest Wi-Fi channel, in either band">Centre</label><input id="lo" type="text" inputmode="decimal" spellcheck="false"><span class="unit">MHz</span></div>
+      <p class="note" id="lo-note"></p>
+      <h3>View</h3>
+      <div class="row"><label for="band">Show</label><select id="band"></select></div>
+      <div hidden class="row"><span class="label" title="Complex 14-bit IQ samples per second, independent of the LO and the filter">Sample rate</span>
+        <div class="segmented tight" id="rate"><button type="button" data-v="40">40</button><button type="button" data-v="84">84</button><button type="button" data-v="665">665</button></div><span class="unit">Msps</span></div>
+      <div hidden class="row buttons"><button id="configure" type="button">Apply</button></div>
+      <p class="note" id="configure-note"></p>
+      <h3>Front end</h3>
+      <div hidden class="row"><span class="label" title="The analog filter's width">Filter</span>
+        <div class="segmented tight" id="filter"><button type="button" data-v="20">20</button><button type="button" data-v="40">40</button><button type="button" data-v="80">80</button><button type="button" data-v="160">160</button><button type="button" data-v="320">320</button></div><span class="unit">MHz</span></div>
+      <div hidden class="row check"><label title="The filter is as wide as the sample rate, on every band. It is what keeps signals 320 MHz away from folding onto the band: the wider it is than the rate needs, the stronger those ghosts (about 19 dB down at 320 MHz, 32 at 160, 45 at 80). Choosing a width by hand unticks this"><input id="filter-follow" type="checkbox"> Follow the sample rate</label></div>
+      <div class="row check"><label title="Corrects the receive filter's measured roll-off in the one-channel views. Towards the edges this lifts the noise as well. The full-band views are always corrected."><input id="flatten" type="checkbox"> Flatten the passband</label></div>
+      <p class="note" id="flatten-note"></p>
+      <div hidden class="row check"><label title="Chains 0 and 1 of the band, sampled at the same instants, each at the sample rate (up to 160 Msps). A stopped stream takes it with its start; a running one is stopped and started again with it when you press Apply. Both chains then get one fixed gain."><input id="two-channels" type="checkbox"> Two channels</label>
+        <button id="apply-channels" type="button" hidden title="Stops the stream and starts it again with the channels ticked (about a second without samples)">Apply</button></div>
+      <p class="note" id="channels-note"></p>
+      <div hidden class="row check"><label><input id="agc" type="checkbox"> Automatic gain control</label></div>
+      <div hidden class="row slider"><label for="lna" title="Low-noise amplifier, about 6 dB a step">LNA</label><input id="lna" type="range" min="0" max="4" step="1" value="2"><output for="lna" class="wide"></output></div>
+      <div hidden class="row slider"><label for="lpf" title="Baseband amplifier, about 2 dB a step">Baseband</label><input id="lpf" type="range" min="0" max="9" step="1" value="5"><output for="lpf" class="wide"></output></div>
+      <p class="note" id="receiver-note"></p>
+    </details>
+
+    <details id="panel-fft" data-panel="fft">
+      <summary>FFT</summary>
+      <div class="row"><label for="fft-size">Resolution</label><select id="fft-size"></select></div>
+      <div class="row"><label for="fft-window">Window</label><select id="fft-window"></select></div>
+      <div class="row slider"><label for="fft-rate">Speed</label><input id="fft-rate" type="range" min="1" max="100"><output for="fft-rate"></output></div>
+      <div class="row slider"><label for="fft-averaging">Averaging</label><input id="fft-averaging" type="range" min="0" max="9"><output for="fft-averaging"></output></div>
+      <div class="row"><span class="label">Detector</span>
+        <div class="segmented" id="fft-detector"><button type="button" data-v="average">Average</button><button type="button" data-v="peak">Peak</button></div></div>
+      <div class="row check"><label><input id="fft-dc" type="checkbox"> Remove DC</label></div>
+      <div class="row" id="fft-channel-row" hidden><span class="label" title="Of a two-channel stream: the channel the spectrum and the waterfall are of">Channel</span>
+        <div class="segmented" id="fft-channel"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2" title="Both channels at once, from the same samples">Both</button></div></div>
+      <div class="row" id="both-layout-row" hidden><span class="label" title="Overlaid: both traces on one graph, and the waterfall's upper half channel 0, its lower half channel 1. Side by side: each channel's spectrum and waterfall in its own half, over the same frequencies.">Layout</span>
+        <div class="segmented" id="both-layout"><button type="button" data-v="overlaid">Overlaid</button><button type="button" data-v="side">Side by side</button></div></div>
+      <p class="note" id="fft-note"></p>
+      <div class="row buttons"><button id="fft-defaults" type="button" class="small" title="The server's own FFT settings; this browser stops asking for others">Reset to defaults</button></div>
+    </details>
+
+    <details id="panel-display" data-panel="display">
+      <summary>Display</summary>
+      <div class="row slider"><label for="s-attack">Spectrum attack</label><input id="s-attack" type="range" min="0" max="1" step="0.05"><output for="s-attack"></output></div>
+      <div class="row slider"><label for="s-decay">Spectrum decay</label><input id="s-decay" type="range" min="0" max="1" step="0.05"><output for="s-decay"></output></div>
+      <div class="row slider"><label for="w-attack">Waterfall attack</label><input id="w-attack" type="range" min="0" max="1" step="0.05"><output for="w-attack"></output></div>
+      <div class="row slider"><label for="w-decay">Waterfall decay</label><input id="w-decay" type="range" min="0" max="1" step="0.05"><output for="w-decay"></output></div>
+      <div class="row"><label for="palette">Colors</label><select id="palette"></select></div>
+      <div id="palette-swatch" class="swatch" aria-hidden="true"></div>
+      <div class="row check"><label><input id="fill" type="checkbox"> Fill under the spectrum</label></div>
+      <div class="row check"><label><input id="peak-hold" type="checkbox"> Peak hold</label>
+        <button id="peak-reset" type="button" class="small">Reset</button></div>
+      <div class="row buttons"><button id="auto-levels" type="button">Auto levels</button><button id="clear-waterfall" type="button">Clear waterfall</button></div>
+      <div class="row buttons"><button id="display-defaults" type="button" class="small" title="Smoothing, colors, fill, peak hold and the level sliders beside the plot">Reset to defaults</button></div>
+      <p class="note">Wheel or pinch to zoom, drag to pan, click to place a marker (right-click removes it), double-click to go to the nearest channel (from a full-band view too). Keys: + &minus; 0 &larr; &rarr;.</p>
+    </details>
+
+    <details id="panel-stream" data-panel="stream">
+      <summary>Stream</summary>
+      <div hidden><h3>Sample ring <span class="hint">(this server)</span></h3>
+      <div class="gauge" aria-hidden="true"><div id="ring-fill"></div><div id="ring-peak"></div></div>
+      <dl class="stats" id="ring-stats"></dl></div>
+      <h3>Throughput</h3>
+      <dl class="stats" id="rate-stats"></dl>
+      <div hidden><h3>Counters <span class="hint">(since start)</span></h3>
+      <table class="counters" id="counters"></table></div>
+      <h3>Source</h3>
+      <dl class="stats" id="devices"></dl>
+    </details>
+
+    <details id="panel-link" data-panel="link">
+      <summary>Connection</summary>
+      <dl class="stats" id="link-stats"></dl>
+      <div class="row slider"><label for="max-fps">Max frames/s</label><input id="max-fps" type="range" min="0" max="100"><output for="max-fps"></output></div>
+      <div class="row"><label for="max-kbps">Bandwidth</label>
+        <select id="max-kbps"><option value="0">Unlimited</option><option value="8000">8 Mbit/s</option><option value="2000">2 Mbit/s</option>
+          <option value="1000">1 Mbit/s</option><option value="512">512 kbit/s</option><option value="256">256 kbit/s</option>
+          <option value="128">128 kbit/s</option><option value="64">64 kbit/s</option></select></div>
+      <div class="row"><label for="max-bins">Resolution</label>
+        <select id="max-bins"><option value="-1">Auto</option><option value="0">Screen</option><option value="2048">2048 bins</option><option value="1024">1024 bins</option>
+          <option value="512">512 bins</option><option value="256">256 bins</option></select></div>
+      <div class="row buttons"><button id="link-defaults" type="button" class="small" title="No limit on frames or bandwidth, automatic resolution">Reset to defaults</button></div>
+      <p class="note">Frames the link cannot carry are merged into the next, so short signals still show.</p>
+    </details>
+  </aside>
+
+  <section class="plot">
+    <div id="canvases" class="canvases">
+      <canvas id="gl"></canvas>
+      <canvas id="overlay"></canvas>
+      <div id="splitter" class="splitter" role="separator" aria-label="Resize spectrum and waterfall"></div>
+      <div id="message" class="message" hidden><p id="message-text"></p><button id="take-over" type="button" hidden>Use this browser</button></div>
+    </div>
+    <div class="sliders">
+      <label>Zoom<input id="zoom" class="vertical" type="range" min="0" max="1000" value="0"></label>
+      <label>Contrast<input id="contrast" class="vertical" type="range" min="-50" max="50" value="0"></label>
+      <label>Range<input id="range" class="vertical" type="range" min="10" max="200" value="80"></label>
+      <label>Offset<input id="offset" class="vertical" type="range" min="-160" max="20" value="-20"></label>
+    </div>
+  </section>
+</main>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>
